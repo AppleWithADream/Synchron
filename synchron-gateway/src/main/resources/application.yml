@@ -1,0 +1,48 @@
+# synchron-gateway：基础配置：始终加载；再由当前配置档覆盖同名项。
+server: # 本应用的 HTTP 监听入口
+  port: 8080 # 统一外部入口端口
+  address: 127.0.0.1 # 只允许本机访问此服务
+spring: # Spring Boot 与框架配置
+  main: # 应用运行模型
+    web-application-type: reactive # 网关使用 WebFlux 响应式模型
+  application: # 服务身份
+    name: synchron-gateway # 注册到 Nacos、供其他服务调用的名称
+  profiles: # 选择加载哪份 application-配置档.yml
+    default: scaffold # 默认离线模式，不连接 Nacos、数据库或 ES
+  cloud: # 注册发现、负载均衡和网关配置
+    gateway: # 把外部请求转发给业务服务
+      discovery: # 控制是否自动生成路由
+        locator: # 按注册中心服务列表生成路由的开关
+          enabled: false # 关闭自动路由，只开放下方明确声明的入口
+      routes: # 管理与查询两条路由，不开放内部接口
+        - id: synchron-schedule # 这条路由的唯一名称
+          uri: lb://synchron-schedule # 按 Nacos 服务名寻找目标实例，地址不写死
+          predicates: # 满足以下路径条件才会转发
+            - Path=/api/v1/** # 管理接口转调度服务
+        - id: synchron-query # 这条路由的唯一名称
+          uri: lb://synchron-query # 按 Nacos 服务名寻找目标实例，地址不写死
+          predicates: # 满足以下路径条件才会转发
+            - Path=/search/v1/** # 搜索接口转查询服务
+    nacos: # 虚拟机上的服务注册中心
+      discovery: # 只使用服务发现，不拉取 Nacos 配置
+        enabled: false # 离线模式关闭 Nacos，不连接虚拟机
+  sql: # SQL 初始化行为
+    init: # 启动时的自动建表设置
+      mode: never # 禁止启动时自动运行 SQL，库表由准备步骤创建
+synchron: # Synchron 自己定义的配置
+  security: # 外部接口与内部服务调用使用不同凭据
+    admin-token: ${SYNCHRON_ADMIN_TOKEN:} # 外部接口和健康检查的 Bearer 令牌，环境变量必填
+    internal-token: ${SYNCHRON_INTERNAL_TOKEN:} # 服务间调用的 X-Internal-Token，环境变量必填
+management: # 应用健康检查等管理功能
+  endpoints: # 配置可访问的管理接口
+    web: # 通过 HTTP 访问管理接口
+      exposure: # 选择公开哪些管理接口
+        include: health,info # 只开放健康和基本信息；仍需管理令牌
+  endpoint: # 单项管理功能的设置
+    health: # 进程健康检查，不等于同步正确性验收
+      show-details: never # 不向接口调用方展示组件详情
+      probes: # 存活和就绪探针
+        enabled: true # 启用存活与就绪状态
+logging: # 应用日志设置
+  level: # 日志输出级别
+    root: INFO # 默认输出 INFO 及以上日志

@@ -1,0 +1,9 @@
+# synchron-gateway：网关联调配置：只连接虚拟机 Nacos，按服务名转发；不直接连接 MySQL 或 ES。
+spring: # Spring Boot 与框架配置
+  cloud: # 注册发现、负载均衡和网关配置
+    nacos: # 虚拟机上的服务注册中心
+      discovery: # 只使用服务发现，不拉取 Nacos 配置
+        enabled: true # 启用 Nacos 注册发现，需要虚拟机运行
+        server-addr: ${SYNCHRON_NACOS_ADDR:127.0.0.1:8848} # 连接虚拟机 Nacos，默认 127.0.0.1:8848
+        ip: ${SYNCHRON_DISCOVERY_IP:127.0.0.1} # 本服务登记的地址；四个调用方都在 Windows 本机
+        group: SYNCHRON_DEV # 本项目的服务发现分组

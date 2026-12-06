@@ -1,0 +1,21 @@
+# synchron-schedule：基础联调模式：连接虚拟机 Nacos/ES，不启用管理库 Mapper。
+spring: # Spring Boot 与框架配置
+  autoconfigure: # 关闭不适合当前配置档的默认组件
+    exclude: # 以下默认组件不自动创建
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration # 当前模式不连接 synchron_meta，也不注册管理库 Mapper
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration # 禁用默认 ES 客户端；联调/开发模式由 EsConfig 显式创建
+  cloud: # 注册发现、负载均衡和网关配置
+    nacos: # 虚拟机上的服务注册中心
+      discovery: # 只使用服务发现，不拉取 Nacos 配置
+        enabled: true # 启用 Nacos 注册发现，需要虚拟机运行
+        server-addr: ${SYNCHRON_NACOS_ADDR:127.0.0.1:8848} # 连接虚拟机 Nacos，默认 127.0.0.1:8848
+        ip: ${SYNCHRON_DISCOVERY_IP:127.0.0.1} # 本服务登记的地址；四个调用方都在 Windows 本机
+        group: SYNCHRON_DEV # 本项目的服务发现分组
+synchron: # Synchron 自己定义的配置
+  es: # 本服务使用的 ES 客户端地址
+    uri: ${SYNCHRON_ES_URI:http://127.0.0.1:9200} # 连接虚拟机 Elasticsearch，默认 127.0.0.1:9200
+springdoc: # OpenAPI 接口说明和 Swagger 页面
+  api-docs: # 机器可读的接口说明
+    enabled: true # 在当前配置档开放接口说明
+  swagger-ui: # 浏览器查看接口的页面
+    enabled: true # 在当前配置档开放接口说明

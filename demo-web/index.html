@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/favicon.png">
+  <title>运行概览 · Synchron</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="Synchron 运行概览">
+      <span class="brand-mark" aria-hidden="true"><i class="icon i-sync"></i></span>
+      <span class="brand-name">Synchron<small>数据同步控制台</small></span>
+    </a>
+
+    <nav class="navigation" aria-label="工作台导航">
+      <p class="nav-caption">工作台</p>
+      <a class="nav-link" data-page="overview" href="#overview" aria-current="page">
+        <i class="icon i-grid" aria-hidden="true"></i><span>运行概览</span>
+      </a>
+      <a class="nav-link" data-page="catalog" href="#catalog">
+        <i class="icon i-search" aria-hidden="true"></i><span>商品检索</span>
+      </a>
+      <a class="nav-link" data-page="consistency" href="#consistency">
+        <i class="icon i-checklist" aria-hidden="true"></i><span>差异校验</span>
+      </a>
+      <a class="nav-link" data-page="requests" href="#requests">
+        <i class="icon i-activity" aria-hidden="true"></i><span>接口记录</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="environment">
+        <i class="icon i-server" aria-hidden="true"></i>
+        <span><strong>本机环境</strong><small>LOCAL WORKSPACE</small></span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="当前位置">
+        <span>工作台</span><i class="icon i-right" aria-hidden="true"></i><strong id="breadcrumb">运行概览</strong>
+      </nav>
+      <div class="top-actions">
+        <span id="connection" class="connection" data-tone="muted" role="status"><i aria-hidden="true"></i><span>未连接网关</span></span>
+        <button id="connect" type="button" class="button outline">
+          <i class="icon i-plug" aria-hidden="true"></i><span id="connect-label">连接网关</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" data-view="overview" tabindex="-1">
+      <div class="content">
+        <header class="page-heading">
+          <div>
+            <h1 id="page-title">运行概览</h1>
+            <p id="page-description">查看 MySQL 到 Elasticsearch 的同步进度与数据一致性。</p>
+          </div>
+          <div class="page-actions">
+            <button id="refresh" type="button" class="button outline" disabled><i class="icon i-refresh" aria-hidden="true"></i>刷新状态</button>
+            <button id="stop" type="button" class="button outline pipeline-action" disabled><i class="icon i-pause" aria-hidden="true"></i>暂停采集</button>
+            <button id="start" type="button" class="button primary pipeline-action" disabled><i class="icon i-play" aria-hidden="true"></i>启动同步</button>
+          </div>
+        </header>
+
+        <section class="metrics overview-only" aria-label="运行指标">
+          <dl>
+            <div class="metric">
+              <dt>采集状态 <span class="metric-icon blue"><i class="icon i-activity" aria-hidden="true"></i></span></dt>
+              <dd><span id="runtime" class="status-inline" data-tone="muted">等待连接</span></dd>
+            </div>
+            <div class="metric">
+              <dt>Binlog 文件 <span class="metric-icon violet"><i class="icon i-file" aria-hidden="true"></i></span></dt>
+              <dd id="file" class="mono">—</dd>
+            </div>
+            <div class="metric">
+              <dt>最近处理位点 <span class="metric-icon cyan"><i class="icon i-locator" aria-hidden="true"></i></span></dt>
+              <dd id="position" class="mono">—</dd>
+            </div>
+            <div class="metric">
+              <dt>全量初始化 <span class="metric-icon teal"><i class="icon i-database" aria-hidden="true"></i></span></dt>
+              <dd id="initialized">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="pipeline overview-only" aria-labelledby="topology-title" data-runtime="unknown">
+          <div class="pipeline-head">
+            <div>
+              <div class="pipeline-title"><i class="icon i-network" aria-hidden="true"></i><h2 id="topology-title">同步拓扑</h2></div>
+              <p>源库变更经过 CDC 采集，写入搜索索引。</p>
+            </div>
+            <span class="task-id">任务 #1</span>
+          </div>
+          <div class="track">
+            <div class="node source">
+              <div class="node-art database-art" aria-hidden="true">
+                <span class="art-grid"></span><span class="disc disc-bottom"></span><span class="disc disc-middle"></span><span class="disc disc-top"></span>
+              </div>
+              <div class="node-text"><span class="node-role">MySQL 源库</span><strong>业务数据</strong><code id="source">等待读取源表</code></div>
+            </div>
+            <div class="wire" aria-hidden="true"><span>BINLOG</span><b></b></div>
+            <div class="node capture">
+              <div class="node-art capture-art" aria-hidden="true">
+                <span class="art-grid"></span><span class="chip"><i></i><i></i><i></i></span>
+              </div>
+              <div class="node-text"><span class="node-role">Debezium 采集</span><strong>增量变更</strong><code id="capture">等待连接</code></div>
+            </div>
+            <div class="wire" aria-hidden="true"><span>CDC EVENT</span><b></b></div>
+            <div class="node target">
+              <div class="node-art index-art" aria-hidden="true">
+                <span class="art-grid"></span><span class="index-sheet sheet-back"></span><span class="index-sheet sheet-front"></span><span class="index-lens"></span>
+              </div>
+              <div class="node-text"><span class="node-role">Elasticsearch 目标</span><strong>搜索索引</strong><code id="target">等待读取索引</code></div>
+            </div>
+          </div>
+          <p id="runtime-error" class="runtime-error" role="status" hidden></p>
+        </section>
+
+        <div class="workspace">
+          <section class="panel search-panel" aria-labelledby="search-title">
+            <div class="section-head">
+              <div class="section-heading">
+                <span class="section-icon blue"><i class="icon i-search" aria-hidden="true"></i></span>
+                <div><h2 id="search-title">商品检索</h2><p>Elasticsearch 索引</p></div>
+              </div>
+              <span id="search-count" class="counter">待查询</span>
+            </div>
+
+            <form id="search-form" class="search-form">
+              <label class="visually-hidden" for="keyword">商品关键字</label>
+              <div class="search-input">
+                <i class="icon i-search" aria-hidden="true"></i>
+                <input id="keyword" type="search" placeholder="按商品名称搜索" maxlength="100" autocomplete="off">
+              </div>
+              <button id="search" class="button primary" disabled>搜索</button>
+            </form>
+
+            <div class="table-wrap" tabindex="0" role="region" aria-label="商品结果">
+              <table>
+                <thead><tr><th scope="col">商品名称 / ID</th><th scope="col">价格</th><th scope="col">状态</th><th scope="col">更新时间</th></tr></thead>
+                <tbody id="products"></tbody>
+              </table>
+              <div id="search-placeholder" class="data-placeholder">
+                <span class="placeholder-icon"><i class="icon i-database" aria-hidden="true"></i></span>
+                <p id="search-empty" aria-live="polite">连接网关后查看索引商品。</p>
+              </div>
+            </div>
+
+            <div class="pagination">
+              <span id="page-number">第 1 页</span>
+              <div class="page-buttons">
+                <button id="prev" type="button" class="button outline small" disabled><i class="icon i-left" aria-hidden="true"></i>上一页</button>
+                <button id="next" type="button" class="button outline small" disabled>下一页<i class="icon i-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel audit-panel" aria-labelledby="audit-title">
+            <div class="section-head">
+              <div class="section-heading">
+                <span class="section-icon violet"><i class="icon i-checklist" aria-hidden="true"></i></span>
+                <div><h2 id="audit-title">差异校验</h2><p>MySQL 与 Elasticsearch</p></div>
+              </div>
+              <span id="audit-count" class="counter">待检查</span>
+            </div>
+
+            <ol class="steps" aria-label="差异校验步骤">
+              <li id="step-stop"><span>1</span>暂停</li>
+              <li id="step-check"><span>2</span>检查</li>
+              <li id="step-repair"><span>3</span>修复</li>
+              <li id="step-verify"><span>4</span>复查</li>
+            </ol>
+
+            <div class="audit-result">
+              <div class="audit-notice">
+                <i class="icon i-info" aria-hidden="true"></i>
+                <p id="audit-message" aria-live="polite">连接任务后查看检查条件。</p>
+              </div>
+              <ul id="diffs" class="diffs" hidden></ul>
+            </div>
+
+            <div class="panel-footer">
+              <span id="audit-runtime" class="foot-status" data-tone="muted">等待连接</span>
+              <div class="audit-actions">
+                <button id="check" type="button" class="button primary small" disabled>检查差异</button>
+                <button id="repair" type="button" class="button outline small" disabled>修复差异</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel activity" aria-labelledby="activity-title">
+          <div class="section-head">
+            <div class="section-heading">
+              <span class="section-icon cyan"><i class="icon i-list" aria-hidden="true"></i></span>
+              <h2 id="activity-title">接口记录</h2>
+            </div>
+            <span class="counter">最近 6 条</span>
+          </div>
+          <div class="activity-columns" aria-hidden="true"><span>时间</span><span>请求</span><span>结果</span><span>响应摘要</span></div>
+          <ol id="events"><li class="empty">连接或手动操作后显示请求结果。</li></ol>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="credentials" aria-labelledby="connect-title">
+    <form id="connect-form">
+      <div class="dialog-heading">
+        <span class="section-icon blue"><i class="icon i-plug" aria-hidden="true"></i></span>
+        <h2 id="connect-title">连接本机网关</h2>
+      </div>
+      <p>输入启动后端时配置的管理令牌。刷新页面后需重新连接。</p>
+      <label for="token">SYNCHRON_ADMIN_TOKEN</label>
+      <input id="token" type="password" required autocomplete="off" spellcheck="false">
+      <div class="dialog-actions"><button type="button" id="cancel-connect" class="button outline">取消</button><button class="button primary">连接</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="repair-dialog" aria-labelledby="repair-title">
+    <form id="repair-form">
+      <div class="dialog-heading">
+        <span class="section-icon violet"><i class="icon i-checklist" aria-hidden="true"></i></span>
+        <h2 id="repair-title">执行差异修复</h2>
+      </div>
+      <p>后端将按 MySQL 源数据写入或删除 Elasticsearch 文档。完成后请复查。</p>
+      <div class="dialog-actions"><button type="button" id="cancel-repair" class="button outline">取消</button><button class="button primary">确认修复</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

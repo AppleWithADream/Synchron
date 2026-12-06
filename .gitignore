@@ -1,0 +1,21 @@
+target/
+**/target/
+.idea/
+*.iml
+.local/
+data/
+*.log
+.env
+.env.*
+!.env.example
+**/application-private.yml
+.mvn/repository/
+build-out/
+*.bak
+*.orig
+*.pem
+*.p12
+*.jks
+
+# ---------- 第三方工具（自行下载，不入库） ----------
+sentinel-dashboard-*.jar

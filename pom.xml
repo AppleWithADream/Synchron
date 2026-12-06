@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!-- Spring Boot 父工程：统一默认依赖版本和构建配置 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.synchron</groupId>
+    <artifactId>synchron</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>Synchron</name>
+    <description>MySQL 到 Elasticsearch 的同步与一致性工具</description>
+    <!-- 聚合构建：一起管理下面六个子模块 -->
+    <modules>
+        <module>synchron-common</module>
+        <module>synchron-model</module>
+        <module>synchron-schedule</module>
+        <module>synchron-pipeline</module>
+        <module>synchron-query</module>
+        <module>synchron-gateway</module>
+    </modules>
+    <!-- 统一维护 Java 和各组件的版本号 -->
+    <properties>
+        <!-- Java 编译版本 -->
+        <java.version>17</java.version>
+        <!-- 源代码文件编码 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- 生成报告的文件编码 -->
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- Spring Cloud 组件版本 -->
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+        <!-- Spring Cloud Alibaba 组件版本 -->
+        <spring-cloud-alibaba.version>2023.0.3.2</spring-cloud-alibaba.version>
+        <!-- MySQL 变更采集组件版本 -->
+        <debezium.version>3.5.2.Final</debezium.version>
+        <!-- ES 客户端版本，与现有 ES 7 对应 -->
+        <elasticsearch-client.version>7.12.1</elasticsearch-client.version>
+        <!-- 管理库读写框架版本 -->
+        <mybatis-plus.version>3.5.7</mybatis-plus.version>
+        <!-- 接口文档和 Swagger 页面组件版本 -->
+        <springdoc.version>2.5.0</springdoc.version>
+    </properties>
+    <!-- 只统一依赖版本，子模块声明后才真正引入 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud：统一组件版本 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Spring Cloud Alibaba：统一组件版本 -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- 公共模块：统一返回结果、异常和工具类 -->
+            <dependency>
+                <groupId>com.synchron</groupId>
+                <artifactId>synchron-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- 模型模块：共用的请求和返回对象 -->
+            <dependency>
+                <groupId>com.synchron</groupId>
+                <artifactId>synchron-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- MyBatis-Plus：管理库的增删改查 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!-- Elasticsearch 7：操作搜索数据的客户端 -->
+            <dependency>
+                <groupId>org.elasticsearch.client</groupId>
+                <artifactId>elasticsearch-rest-high-level-client</artifactId>
+                <version>${elasticsearch-client.version}</version>
+            </dependency>
+            <!-- Swagger 页面和 OpenAPI 接口说明 -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+            <!-- Debezium：在管道服务内运行采集引擎 -->
+            <dependency>
+                <groupId>io.debezium</groupId>
+                <artifactId>debezium-embedded</artifactId>
+                <version>${debezium.version}</version>
+            </dependency>
+            <!-- Debezium：读取 MySQL 数据变化 -->
+            <dependency>
+                <groupId>io.debezium</groupId>
+                <artifactId>debezium-connector-mysql</artifactId>
+                <version>${debezium.version}</version>
+            </dependency>
+            <!-- Debezium：用文件保存表结构历史 -->
+            <dependency>
+                <groupId>io.debezium</groupId>
+                <artifactId>debezium-storage-file</artifactId>
+                <version>${debezium.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

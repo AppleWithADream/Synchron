@@ -1,0 +1,69 @@
+{
+  "variant": "Synchron 当前单任务版本",
+  "verifiedAt": "2026-12-06T17:36:47+08:00",
+  "environment": {
+    "mysql": "8.0.44",
+    "elasticsearch": "7.12.1",
+    "java": "17",
+    "profile": "local",
+    "services": [
+      "synchron-pipeline",
+      "synchron-schedule",
+      "synchron-query",
+      "synchron-gateway"
+    ],
+    "connection": "独立 MySQL 和 ES 实例。Feign 直连，网关使用本机静态服务发现，Node 代理访问网关。"
+  },
+  "snapshot": {
+    "mysqlRows": 12,
+    "esDocuments": 12,
+    "initialized": true
+  },
+  "incremental": {
+    "insertedDocumentId": "4113",
+    "updatedDocumentId": "4101",
+    "priceFrom": "89.00",
+    "priceTo": "69.00",
+    "deletedDocumentId": "4112",
+    "mysqlRows": 12,
+    "esDocuments": 12
+  },
+  "baselineDifferenceCount": 0,
+  "beforeRepair": {
+    "mysqlRows": 12,
+    "esDocuments": 12,
+    "differences": [
+      {
+        "type": "MISSING_IN_ES",
+        "documentId": "4102"
+      },
+      {
+        "type": "VALUE_MISMATCH",
+        "documentId": "4103"
+      },
+      {
+        "type": "EXTRA_IN_ES",
+        "documentId": "4999"
+      }
+    ]
+  },
+  "repair": {
+    "succeeded": 3,
+    "failed": 0,
+    "restoredDocumentId": "4102",
+    "correctedPrice": "45.00",
+    "orphanRemoved": true
+  },
+  "afterRepair": {
+    "differenceCount": 0,
+    "mysqlRows": 12,
+    "esDocuments": 12
+  },
+  "resume": {
+    "documentId": "4101",
+    "status": "RUNNING",
+    "priceWhileStopped": "69.00",
+    "priceAfterResume": "63.00"
+  },
+  "scope": "覆盖初始全量、增量新增改价删除、单次修复及复查、停采后恢复与网关请求。"
+}

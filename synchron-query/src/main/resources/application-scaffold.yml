@@ -1,0 +1,5 @@
+# synchron-query：离线外壳模式：不连接虚拟机或数据库。
+spring: # Spring Boot 与框架配置
+  autoconfigure: # 关闭不适合当前配置档的默认组件
+    exclude: # 以下默认组件不自动创建
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration # 禁用默认 ES 客户端；联调/开发模式由 EsConfig 显式创建
